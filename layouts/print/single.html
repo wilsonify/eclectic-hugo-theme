@@ -1,4 +1,6 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
+  <title>{{ with .Title }}{{ . }} | {{ end }}{{ .Site.Title }}</title>
   {{- $paper := resources.Get "css/sheets-of-paper.css" -}}
   {{- $overrides := resources.Get "css/print-override.css" -}}
   {{- $css := slice $paper $overrides | resources.Concat "css/print2.css" -}}

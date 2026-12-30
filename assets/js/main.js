@@ -79,7 +79,7 @@
           div.innerHTML = '{{- default "There was an error sending this message. Please try again later" $.Site.Params.contact.responseError -}}'
         }
         contact.parentNode && contact.parentNode.replaceChild(div, contact);
-      })
+      }).catch((err) => console.error(err));
     })
   }
 
@@ -225,11 +225,6 @@
   // {{- with .Site.Home.OutputFormats.Get "JSON" }}
 
   class Search {
-    constructor() {
-      // Ignore errors loading search.
-      this.prepare().catch(() => { });
-    }
-
     get resultTemplate() {
       return `<div>
                 <img src="data:image/svg+xml;utf8,<svg width='50' height='50' xmlns='http://www.w3.org/2000/svg'/>" width="50" height="50" intrinsicsize="100x100" alt="Result"/>
@@ -352,7 +347,7 @@
         data: x,
         score: Object.keys(fields)
           .map(y => x._index[y].indexOf(key) !== -1 ? fields[y] : 0)
-          .reduce((a, b) => a + b)
+          .reduce((a, b) => a + b, 0)
       }))
         .filter(x => x.score > 0)
         .sort((a, b) =>
@@ -401,14 +396,14 @@
     }
   }
 
-new Search();
+new Search().prepare().catch((err) => console.error(err));
   // {{ end }}
   ///////////////////////////////////////////
   // Service Worker
   ///////////////////////////////////////////
   /*{{ if not hugo.IsServer  }}*/
   if ('serviceWorker' in navigator && window.location.pathname !== '/offline') {
-    navigator.serviceWorker.register('/sw.min.js', { scope: '/' });
+    navigator.serviceWorker.register('/sw.min.js', { scope: '/' }).catch((err) => console.error(err));
   }
   /*{{ end }}*/
 
